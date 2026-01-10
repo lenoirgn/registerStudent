@@ -1,4 +1,6 @@
 from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.views import APIView
 
 from .serializers import EtudiantsSerializer
 from django.http import JsonResponse
@@ -7,19 +9,49 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view
 
 # Create your views here.
-# def etudiant_list(request):
-#     etudiant=Etudiants.objects.all()
-#     serializer = EtudiantsSerializer(etudiant, many=True)
-#     return JsonResponse( serializer.data,safe=False)
+# Function-Based Views (FBV)
+
+def etudiant_list1(request):
+    etudiant=Etudiants.objects.all()
+    serializer = EtudiantsSerializer(etudiant, many=True)
+    return JsonResponse( serializer.data,safe=False)
+
 
 @api_view(["GET"])
 def etudiant_list(request):
     etudiant=Etudiants.objects.all()
     serializer = EtudiantsSerializer(etudiant, many=True)
     return Response( serializer.data)
+
+
 @api_view(["GET"])
 def etudiant_detail(request,pk):
     etudiant=get_object_or_404(Etudiants, pk=pk)
     serializer = EtudiantsSerializer(etudiant)
     return Response( serializer.data)
 
+
+@api_view(["PUT"])
+def etudiant_update(request,pk):
+    etudiant=get_object_or_404(Etudiants, pk=pk)
+    serializer = EtudiantsSerializer(etudiant,data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(["POST"])
+def etudiant_create(request):
+    serializer = EtudiantsSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(["DELETE"])
+def etudiant_delete(request,pk):
+    etudiant=get_object_or_404(Etudiants, pk=pk)
+    etudiant.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
