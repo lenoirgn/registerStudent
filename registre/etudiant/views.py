@@ -1,7 +1,6 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.views import APIView
-
+from rest_framework.generics import RetrieveAPIView, ListAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView
 from .serializers import EtudiantsSerializer
 from django.http import JsonResponse
 from .models import Etudiants
@@ -55,3 +54,30 @@ def etudiant_delete(request,pk):
     etudiant=get_object_or_404(Etudiants, pk=pk)
     etudiant.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# Class Based Views (CBV)
+
+class EtudiantsList(ListAPIView):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+
+class EtudiantsDetail(RetrieveAPIView):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+    lookup_field = 'pk'
+
+class EtudiantsCreat(CreateAPIView):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+
+class EtudiantsUpdate(UpdateAPIView):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+    lookup_field = 'pk'
+
+class EtudiantsDelete(DestroyAPIView):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+    lookup_field = 'pk'
+
