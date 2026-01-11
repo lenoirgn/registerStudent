@@ -1,7 +1,8 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import status, viewsets
 from rest_framework.generics import RetrieveAPIView, ListAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView, \
     GenericAPIView
+from rest_framework import viewsets
 from .serializers import EtudiantsSerializer
 from django.http import JsonResponse
 from .models import Etudiants
@@ -113,3 +114,14 @@ class EtudiantModelMixin(
 
     def delete(self,request,*args,**kwargs):
         return self.destroy(request,*args,**kwargs)
+
+class EtudiantsViewset(viewsets.ModelViewSet):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+
+class EtudiantsOnlyget(
+    viewsets.GenericViewSet,
+    ListModelMixin,
+    RetrieveModelMixin):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
