@@ -1,9 +1,11 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.generics import RetrieveAPIView, ListAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView
+from rest_framework.generics import RetrieveAPIView, ListAPIView, CreateAPIView, UpdateAPIView, DestroyAPIView, \
+    GenericAPIView
 from .serializers import EtudiantsSerializer
 from django.http import JsonResponse
 from .models import Etudiants
+from rest_framework.mixins import ListModelMixin,RetrieveModelMixin,CreateModelMixin,UpdateModelMixin,DestroyModelMixin
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 
@@ -81,3 +83,33 @@ class EtudiantsDelete(DestroyAPIView):
     serializer_class = EtudiantsSerializer
     lookup_field = 'pk'
 
+
+
+# CBV Mixins
+
+class EtudiantModelMixin(
+    GenericAPIView,
+    ListModelMixin,
+    RetrieveModelMixin,
+    CreateModelMixin,
+    UpdateModelMixin,
+    DestroyModelMixin):
+    queryset = Etudiants.objects.all()
+    serializer_class = EtudiantsSerializer
+    lookup_field = 'pk'
+
+
+    def get(self,request,*args,**kwargs):
+        pk=kwargs.get('pk')
+        if pk is not None:
+            return self.retrieve(request, *args, **kwargs)
+        return self.list(request, *args, **kwargs)
+
+    def post(self,request,*args,**kwargs):
+        return self.create(request,*args,**kwargs)
+
+    def put(self,request,*args,**kwargs):
+        return self.update(request,*args,**kwargs)
+
+    def delete(self,request,*args,**kwargs):
+        return self.destroy(request,*args,**kwargs)
